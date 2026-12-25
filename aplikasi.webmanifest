@@ -1,0 +1,35 @@
+{
+ "name": "Ma Chérie Gym",
+ "short_name": "Ma Chérie",
+ "description": "Jadwal gym, catatan beban, dan pelatih suara.",
+ "lang": "id",
+ "start_url": "./",
+ "scope": "./",
+ "id": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#1b1015",
+ "theme_color": "#1b1015",
+ "categories": [
+  "fitness",
+  "health"
+ ],
+ "icons": [
+  {
+   "src": "ikon/ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon/ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon/ikon-bulat-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
