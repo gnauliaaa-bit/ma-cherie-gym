@@ -11,7 +11,7 @@ async function lengkapi() { // sisanya (model, gambar, suara) diunduh pelan-pela
 }
 self.addEventListener('message', e => { if (e.data === 'pakai') self.skipWaiting(); if (e.data === 'lengkapi') e.waitUntil(lengkapi()); });
 self.addEventListener('fetch', e => {
-  const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(registration.scope) || u.href.startsWith(registration.scope + 'mon-cheri/')) return; // mon-cheri punya service worker sendiri
+  const u = new URL(e.request.url); if (e.request.method !== 'GET' || !u.href.startsWith(registration.scope) || u.href.startsWith(registration.scope + 'bras-de-fer/')) return; // bras-de-fer punya service worker sendiri
   const p = e.request.mode === 'navigate' ? 'index.html' : decodeURIComponent(u.pathname.slice(new URL(registration.scope).pathname.length)); if (!DAFTAR[p]) return;
   e.respondWith((async () => { const c = await caches.open(KOTAK), a = await c.match(kunci(p)); if (a) return a; const r = await fetch(e.request); if (r.ok && r.status === 200) c.put(kunci(p), r.clone()).catch(() => {}); return r; })());
 });

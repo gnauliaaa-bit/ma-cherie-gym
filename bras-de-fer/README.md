@@ -1,6 +1,6 @@
-# Mon Chéri Gym
+# Bras de Fer
 
-Pasangan Ma Chérie Gym untuk laki-laki. Kalistenik jadi menu harian, gym dua kali seminggu.
+"Lengan besi", atau adu panco. Pasangan Ma Chérie Gym untuk laki-laki. Kalistenik jadi menu harian, gym dua kali seminggu.
 
 - 56 gerakan yang diperagakan model otot 3D bertubuh pria: 30 kalistenik, 26 alat gym.
 - Tangga gerakan: kalau semua set mencapai batas atas, aplikasi menawarkan gerakan yang setingkat lebih sulit.
@@ -15,7 +15,7 @@ Catatan latihan hanya tersimpan di perangkat pemakainya.
 Situs ini statis, tanpa langkah build. Setelah mengganti berkas apa pun di folder ini:
 
 ```bash
-node mon-cheri/alat/buat-sw.mjs
+node bras-de-fer/alat/buat-sw.mjs
 ```
 
 | Berkas | Isi |

@@ -1,5 +1,5 @@
 // Dibuat otomatis oleh alat/buat-sw.mjs, jangan diubah langsung.
-const DAFTAR = __DAFTAR__, INTI = __INTI__, KOTAK = 'mon-cheri-gym';
+const DAFTAR = __DAFTAR__, INTI = __INTI__, KOTAK = 'bras-de-fer';
 const kunci = p => new URL(p + '?v=' + DAFTAR[p], registration.scope).href;
 async function ambil(c, p) { const k = kunci(p); if (await c.match(k)) return; const r = await fetch(new URL(p, registration.scope), { cache: 'no-cache' }); if (!r.ok) throw Error(p + ' ' + r.status); await c.put(k, r); }
 self.addEventListener('install', e => e.waitUntil(caches.open(KOTAK).then(c => Promise.all(INTI.map(p => ambil(c, p))))));

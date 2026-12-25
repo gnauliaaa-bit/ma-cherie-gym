@@ -20,7 +20,7 @@ window.MANDIRI = (() => {
   navigator.storage?.persist?.().catch(() => {}); // minta browser tidak menghapus catatan
 
   async function cadangkan() {
-    const isi = JSON.stringify({ aplikasi: 'mon-cheri-gym', versi: 1, dibuat: new Date().toISOString(), ...GYM.data() }), d = new Date(), nama = `mon-cheri-gym-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`, f = new File([isi], nama, { type: 'application/json' });
+    const isi = JSON.stringify({ aplikasi: 'bras-de-fer', versi: 1, dibuat: new Date().toISOString(), ...GYM.data() }), d = new Date(), nama = `bras-de-fer-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}.json`, f = new File([isi], nama, { type: 'application/json' });
     try {
       if (ios && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
       else { const a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = nama; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 9000); }
@@ -30,8 +30,8 @@ window.MANDIRI = (() => {
   function pulihkan() {
     const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json'; i.id = 'berkas-cadangan'; i.hidden = true; document.body.append(i);
     i.onchange = async () => {
-      let p = 'Berkas itu bukan cadangan Mon Chéri Gym.';
-      try { const o = JSON.parse(await i.files[0].text()); if (o.aplikasi === 'mon-cheri-gym') { const { n, j } = GYM.pulih(o); p = n || j ? `${n} latihan dipulihkan${j ? ', termasuk jadwalnya' : ''}.` : 'Semua isi cadangan sudah ada di sini.'; } } catch {}
+      let p = 'Berkas itu bukan cadangan Bras de Fer.';
+      try { const o = JSON.parse(await i.files[0].text()); if (o.aplikasi === 'bras-de-fer') { const { n, j } = GYM.pulih(o); p = n || j ? `${n} latihan dipulihkan${j ? ', termasuk jadwalnya' : ''}.` : 'Semua isi cadangan sudah ada di sini.'; } } catch {}
       i.remove(); document.querySelector('dialog')?.close(); GYM.toast(p);
     }; i.click();
   }

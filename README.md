@@ -28,6 +28,6 @@ node alat/buat-sw.mjs
 - Huruf: Bodoni Moda dan Manrope, SIL Open Font License 1.1.
 - three.js, MIT.
 
-## Mon Chéri Gym
+## Bras de Fer
 
-Versi untuk laki-laki ada di folder [`mon-cheri/`](mon-cheri/README.md): kalistenik harian dengan gym dua kali seminggu. Folder itu berdiri sendiri. Catatan, simpanan luring, dan berkasnya terpisah dari aplikasi ini.
+Versi untuk laki-laki ada di folder [`bras-de-fer/`](bras-de-fer/README.md): kalistenik harian dengan gym dua kali seminggu. Folder itu berdiri sendiri. Catatan, simpanan luring, dan berkasnya terpisah dari aplikasi ini.

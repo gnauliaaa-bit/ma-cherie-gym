@@ -114,7 +114,7 @@ function vAwal() {
   const d = new Date(), t = tujuan(), s = t.s, jalan = s && mulai(s), sd = s ? s.ex.reduce((a, e) => a + e.s.filter(q => q.ok).length, 0) : 0, tot = s ? s.ex.reduce((a, e) => a + e.s.length, 0) : 0;
   const [j, k, b] = s?.done ? ['Latihan selesai', `${s.n} sudah dicatat. Sampai ketemu di latihan berikutnya.`, 'Lihat hasilnya'] : s ? [s.n, jalan ? `${sd} dari ${tot} set selesai` : `${s.ex.length} latihan, sekitar ${menit(s.ex)} menit`, jalan ? 'Lanjutkan latihan' : 'Mulai latihan'] : ['Hari istirahat', t.w ? `Berikutnya ${t.n === 1 ? 'besok' : t.h}: ${t.w.n}` : 'Belum ada jadwal latihan', 'Buka aplikasi'];
   return `<section class="awal"><img class="foto" src="gambar/sampul.webp" alt="Hamster berkacamata hitam mengangkat barbel di gym" width="1024" height="1866" fetchpriority="high">
-  <div class="wrap muka"><h1>Mon Chéri<br>Gym</h1><div><p>${HARI[dow(d)]}, ${d.getDate()} ${BLN[d.getMonth()]}${s ? `. ${JNS[jenisS(s)] || ''}` : ''}</p><h2>${esc(j)}</h2><p>${esc(k)}</p><a class="btn masuk" href="#hari-ini">${b}</a>${window.MANDIRI?.sampul() || ''}</div></div></section>`;
+  <div class="wrap muka"><h1>Bras<br>de Fer</h1><div><p>${HARI[dow(d)]}, ${d.getDate()} ${BLN[d.getMonth()]}${s ? `. ${JNS[jenisS(s)] || ''}` : ''}</p><h2>${esc(j)}</h2><p>${esc(k)}</p><a class="btn masuk" href="#hari-ini">${b}</a>${window.MANDIRI?.sampul() || ''}</div></div></section>`;
 }
 // sambil sampul dilihat, model 3D disiapkan supaya halaman latihan langsung jadi
 async function awal3() {
