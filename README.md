@@ -27,3 +27,7 @@ node alat/buat-sw.mjs
 - Suara: suara buatan komputer dari Supertonic 3, Supertone Inc., OpenRAIL-M.
 - Huruf: Bodoni Moda dan Manrope, SIL Open Font License 1.1.
 - three.js, MIT.
+
+## Mon Chéri Gym
+
+Versi untuk laki-laki ada di folder [`mon-cheri/`](mon-cheri/README.md): kalistenik harian dengan gym dua kali seminggu. Folder itu berdiri sendiri. Catatan, simpanan luring, dan berkasnya terpisah dari aplikasi ini.

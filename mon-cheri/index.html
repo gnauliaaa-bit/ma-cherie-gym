@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Mon Chéri Gym</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kalistenik harian, gym dua kali seminggu, dan pelatih suara.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120d0b">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Mon Chéri">
+<link rel="manifest" href="aplikasi.webmanifest"><link rel="icon" href="ikon/ikon-192.png"><link rel="apple-touch-icon" href="ikon/ikon-180.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3)" href="ikon/buka-393x852.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3)" href="ikon/buka-390x844.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3)" href="ikon/buka-430x932.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3)" href="ikon/buka-402x874.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3)" href="ikon/buka-440x956.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3)" href="ikon/buka-428x926.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3)" href="ikon/buka-375x812.png">
+<script>try{const m=localStorage.getItem("mc-mode");if(m==="light"||m==="dark")document.documentElement.dataset.mode=m}catch{}</script>
+<link rel="preload" href="huruf/bahu.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="aplikasi.css"><link rel="stylesheet" href="gaya.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js"}}</script>
+</head>
+<body>
+<header id="top"><small id="sync" role="status"></small><button id="suara" data-a="suara" hidden></button><button id="mode" data-a="mode" aria-label="Pengaturan"></button></header>
+<main id="app"><p class="wrap">Memuat jadwal…</p></main>
+<div id="timer" hidden role="timer"><i id="tbar"></i><b id="tnum">1:30</b><span id="tlab">Istirahat</span><button data-a="tplus">+15 dtk</button><button data-a="tstop">Lewati</button></div>
+<nav id="nav" aria-label="Menu utama"></nav>
+<dialog id="sheet" aria-labelledby="sheet-t"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="latihan.js"></script>
+<script src="otot.js"></script>
+<script src="suara.js"></script>
+<script src="aplikasi.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
