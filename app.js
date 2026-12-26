@@ -17,14 +17,15 @@ const IC = {
 const ic = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}"/></svg>`;
 
 /* ---------- data: disimpan di akun lewat db, dengan salinan di HP untuk saat sinyal hilang ---------- */
-const KEY = 'gym1', awal = n => ({ u: 0, preset: n, week: clone(PROGRAM[n].week), w: clone(PROGRAM[n].w) });
+const KEY = 'gym1', putarW = (w, d) => w.map((_, i) => w[(i - d + 7) % 7]), d0 = p => p?.mulai ? dow(tgl(p.mulai)) : 0,
+  awal = (n, mulai) => ({ u: 0, preset: n, week: putarW(PROGRAM[n].week, mulai ? dow(tgl(mulai)) : 0), w: clone(PROGRAM[n].w), ...(mulai ? { mulai } : {}) }), pola = p => putarW(p.week, -d0(p)); // pola: urutan hari dihitung dari hari pertama
 // rencana yang masih persis sama dengan susunan lama diganti susunan baru; yang sudah diubah dibiarkan
-const segarkan = p => { const wk = p.week.map(w => w || '').join(); return LAMA.some(([n, w, isi]) => String(p.preset) === n && wk === w && Object.keys(p.w).length === Object.keys(isi).length && Object.entries(isi).every(([k, v]) => { const ids = v.split(' '), e = p.w[k]?.ex; return e?.length === ids.length && e.every(([id, s, lo, hi], i) => id === ids[i] && +s === X[id].s && +lo === X[id].lo && +hi === X[id].hi); })) ? { ...awal(p.preset), u: p.u } : p; };
+const segarkan = p => { const wk = p.week.map(w => w || '').join(); return LAMA.some(([n, w, isi]) => String(p.preset) === n && wk === w && Object.keys(p.w).length === Object.keys(isi).length && Object.entries(isi).every(([k, v]) => { const ids = v.split(' '), e = p.w[k]?.ex; return e?.length === ids.length && e.every(([id, s, lo, hi], i) => id === ids[i] && +s === X[id].s && +lo === X[id].lo && +hi === X[id].hi); })) ? { ...awal(p.preset, p.mulai), u: p.u } : p; };
 let S = { uid: null, plan: awal('f'), sesi: {}, kotor: {}, pick: null, te: 0, tl: 90, tn: '' };
-const okPlan = p => p && Array.isArray(p.week) && p.week.length === 7 && p.w && typeof p.w === 'object' && Object.values(p.w).every(w => Array.isArray(w.ex));
+const okPlan = p => p && (!p.mulai || /^\d{4}-\d\d-\d\d$/.test(p.mulai)) && Array.isArray(p.week) && p.week.length === 7 && p.w && typeof p.w === 'object' && Object.values(p.w).every(w => Array.isArray(w.ex));
 const okSesi = s => s && /^\d{4}-\d\d-\d\d$/.test(s.d) && Array.isArray(s.ex) && s.ex.every(e => e && X[e.id] && Array.isArray(e.s) && e.s.every(q => q && typeof q === 'object'));
 try { const o = JSON.parse(localStorage.getItem(KEY)); if (o && typeof o === 'object') { S = { ...S, ...o }; S.plan = okPlan(S.plan) && S.plan.u ? segarkan(S.plan) : awal('f'); S.sesi = Object.fromEntries(Object.entries(S.sesi || {}).filter(([, s]) => okSesi(s))); S.kotor ||= {}; } } catch {}
-const asli = p => { const Q = PROGRAM[p.preset], k = Q && Object.keys(Q.w); return !!Q && p.week.map(w => w || '').join() === Q.week.map(w => w || '').join() && Object.keys(p.w).length === k.length && k.every(i => p.w[i]?.n === Q.w[i].n && JSON.stringify(p.w[i].ex) === JSON.stringify(Q.w[i].ex)); };
+const asli = p => { const Q = PROGRAM[p.preset], k = Q && Object.keys(Q.w); return !!Q && pola(p).map(w => w || '').join() === Q.week.map(w => w || '').join() && Object.keys(p.w).length === k.length && k.every(i => p.w[i]?.n === Q.w[i].n && JSON.stringify(p.w[i].ex) === JSON.stringify(Q.w[i].ex)); };
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 let db = null, siap = false, sibuk = false, ft = 0, status = '', V = { ed: null };
 const setStatus = s => { status = s; $('#sync').textContent = /^Belum/.test(s) ? s : ''; const n = $('#stt'); if (n) n.textContent = s; };
@@ -71,6 +72,10 @@ const segar = () => { if (sheet.open || /INPUT|SELECT/.test(document.activeEleme
 document.addEventListener('focusout', () => setTimeout(() => { if (V.tunda && !sheet.open && !/INPUT|SELECT/.test(document.activeElement?.tagName)) { V.tunda = 0; render(); } }, 50));
 
 /* ---------- sesi latihan ---------- */
+// sesi yang dijadwalkan di sebuah tanggal; sebelum hari pertama belum ada jadwal
+const jadwalDi = k => S.plan.mulai && k < S.plan.mulai ? null : S.plan.week[dow(tgl(k))] || null;
+const geserT = (k, n) => { const d = tgl(k); d.setDate(d.getDate() + n); return iso(d); }, namaT = (k, pendek) => { const d = tgl(k); return pendek ? `${d.getDate()} ${BLN[d.getMonth()].slice(0, 3)}` : `${HARI[dow(d)]}, ${d.getDate()} ${BLN[d.getMonth()]}`; };
+const mingguKe = () => S.plan.mulai && today() >= S.plan.mulai ? Math.floor(Math.round((tgl(today()) - tgl(S.plan.mulai)) / 864e5) / 7) + 1 : 0;
 const semua = () => Object.values(S.sesi).filter(s => !s.x).sort((a, b) => b.d.localeCompare(a.d) || b.u - a.u);
 const beres = e => e.s.length > 0 && e.s.every(s => s.ok), mulai = s => s.ex.some(e => e.s.some(q => q.ok));
 function terakhir(id, kecuali) { for (const s of semua()) if (s.id !== kecuali) { const e = s.ex.find(e => e.id === id), k = e?.s.filter(q => q.ok); if (k?.length) return { d: s.d, s: k, hi: e.hi, penuh: k.length === e.s.length }; } }
@@ -79,7 +84,7 @@ function rekor(id) { let m = 0; for (const s of semua()) for (const e of s.ex) i
 const hariL = () => { const k = new Date(); k.setDate(k.getDate() - 1); const s = semua().find(s => s.d === iso(k) && !s.done && mulai(s) && Date.now() - s.u < 72e5); return s ? s.d : today(); };
 function hariIni() {
   const d = hariL(); if (S.pick?.d === d && S.plan.w[S.pick.w]) return S.pick.w;
-  const s = semua().find(s => s.d === d && mulai(s)); return s ? s.w : S.plan.week[dow(new Date())];
+  const s = semua().find(s => s.d === d && mulai(s)); return s ? s.w : jadwalDi(d);
 }
 function sesi(w, d = hariL()) {
   const id = d + '-' + w, ada = S.sesi[id], W = S.plan.w[w], p = W && JSON.stringify([W.n, W.ex]);
@@ -104,11 +109,12 @@ const cur = s => { let i = V.op; if (i == null || !s.ex[i]) i = s.ex.findIndex(e
 // ---------- halaman awal ----------
 function tujuan() { // latihan hari ini, atau yang berikutnya bila istirahat
   const d = new Date(), w = hariIni(); if (w && S.plan.w[w]?.ex.length) return { s: sesi(w), n: 0 };
-  for (let n = 1; n < 8; n++) { const k = S.plan.week[(dow(d) + n) % 7]; if (S.plan.w[k]?.ex.length) return { w: S.plan.w[k], n, h: HARI[(dow(d) + n) % 7] }; } return {};
+  const a = S.plan.mulai > today() ? Math.round((tgl(S.plan.mulai) - tgl(today())) / 864e5) : 1; // hari pertama yang masih akan datang
+  for (let n = a; n < a + 7; n++) { const T = geserT(today(), n), k = jadwalDi(T); if (S.plan.w[k]?.ex.length) return { w: S.plan.w[k], n, h: n < 7 ? HARI[dow(tgl(T))] : namaT(T), baru: T === S.plan.mulai }; } return {};
 }
 function vAwal() {
   const d = new Date(), t = tujuan(), s = t.s, jalan = s && mulai(s), sd = s ? s.ex.reduce((a, e) => a + e.s.filter(q => q.ok).length, 0) : 0, tot = s ? s.ex.reduce((a, e) => a + e.s.length, 0) : 0;
-  const [j, k, b] = s?.done ? ['Latihan selesai', `${s.n} sudah dicatat. Sampai ketemu di latihan berikutnya.`, 'Lihat hasilnya'] : s ? [s.n, jalan ? `${sd} dari ${tot} set selesai` : `${s.ex.length} latihan, sekitar ${menit(s.ex)} menit`, jalan ? 'Lanjutkan latihan' : 'Mulai latihan'] : ['Hari istirahat', t.w ? `Berikutnya ${t.n === 1 ? 'besok' : t.h}: ${t.w.n}` : 'Belum ada jadwal latihan', 'Buka aplikasi'];
+  const [j, k, b] = s?.done ? ['Latihan selesai', `${s.n} sudah dicatat. Sampai ketemu di latihan berikutnya.`, 'Lihat hasilnya'] : s ? [s.n, jalan ? `${sd} dari ${tot} set selesai` : `${s.ex.length} latihan, sekitar ${menit(s.ex)} menit`, jalan ? 'Lanjutkan latihan' : 'Mulai latihan'] : [t.baru ? 'Sebentar lagi mulai' : 'Hari istirahat', t.w ? `${t.baru ? 'Hari pertama' : 'Berikutnya'} ${t.n === 1 ? 'besok' : t.h}: ${t.w.n}` : 'Belum ada jadwal latihan', 'Buka aplikasi'];
   return `<section class="awal"><img class="foto" src="gambar/sampul.webp" alt="Hamster bertopi merah muda mengangkat barbel di gym" width="1099" height="1988" fetchpriority="high">
   <div class="wrap muka"><h1>Ma Chérie Gym</h1><div><p>${HARI[dow(d)]}, ${d.getDate()} ${BLN[d.getMonth()]}</p><h2>${esc(j)}</h2><p>${esc(k)}</p><a class="btn masuk" href="#hari-ini">${b}</a>${window.MANDIRI?.sampul() || ''}</div></div></section>`;
 }
@@ -122,7 +128,7 @@ function vHari() {
   const d = new Date(), w = hariIni(), s = w && sesi(w), cap = `${HARI[dow(d)]}, ${d.getDate()} ${BLN[d.getMonth()]}`;
   if (!s || !s.ex.length) {
     const t = tujuan();
-    return `<section class="tenang">${kop('Hari istirahat', `Otot pulih dan tumbuh saat istirahat.${t.w ? ` Berikutnya ${t.n === 1 ? 'besok' : t.h}, ${esc(t.w.n)}.` : ''}`)}<div class="pentas"><div class="fig3" id="anim" data-x="sepeda">${fig(X.sepeda)}</div></div>
+    return `<section class="tenang">${t.baru ? kop('Sebentar lagi mulai', `Hari pertamamu ${t.n === 1 ? 'besok' : t.h}, ${esc(t.w.n)}.`) : kop('Hari istirahat', `Otot pulih dan tumbuh saat istirahat.${t.w ? ` Berikutnya ${t.n === 1 ? 'besok' : t.h}, ${esc(t.w.n)}.` : ''}`)}<div class="pentas"><div class="fig3" id="anim" data-x="sepeda">${fig(X.sepeda)}</div></div>
     <div class="wrap aksi"><a class="btn" href="#sepeda">Sepeda santai 20 menit</a><button class="lnk" data-a="ganti">Latihan hari ini juga</button></div></section>`;
   }
   if (s.done) return `<section class="tenang">${kop('Latihan selesai', `${esc(s.n)}, ${cap}`)}<div class="wrap"><div class="stat"><div><b>${s.ex.filter(beres).length}<s>/${s.ex.length}</s></b><span>latihan</span></div><div><b>${s.ex.reduce((a, e) => a + e.s.filter(q => q.ok).length, 0)}</b><span>set</span></div><div><b>${Math.round(volume(s)).toLocaleString('id-ID')}</b><span>kg diangkat</span></div></div>
@@ -166,7 +172,7 @@ const langkahU = x => x.gerak.map((_, i) => `${x.id}:g${i}`);
 let ut = 0;
 function sapa() { // dibacakan saat sebuah gerakan dibuka: namanya, caranya bila belum pernah, lalu set dan targetnya
   clearTimeout(ut); const s = kini(); if (!s || !$('#story')) return; const i = cur(s), e = s.ex[i], x = X[e.id], j = setKini(e), id = s.id + i; Suara.siapkan('umum', e.id, s.ex[i + 1]?.id);
-  if (V.disapa === id || !Suara.nyala || S.te > Date.now() || e.s[j].ok) return;
+  if (sheet.open || V.disapa === id || !Suara.nyala || S.te > Date.now() || e.s[j].ok) return;
   ut = setTimeout(() => { if (!$('#story') || cur(kini()) !== i || !Suara.konteks) return; V.disapa = id; const l = terakhir(e.id, s.id), awal = !mulai(s) && S.sp !== s.d; if (awal) { S.sp = s.d; persist(); }
     const naik = l?.penuh && !x.nw && l.s.every(q => q.r >= e.hi) && l.s.some(q => q.kg);
     Suara.bilang([awal && 'umum:buka', e.id + ':n', ...(l ? [] : langkahU(x)), naik && 'umum:naik', uSet(e, j), uTarget(e), !l && !x.nw && 'umum:sisa'].filter(Boolean)); }, 420);
@@ -201,6 +207,7 @@ const menitW = w => menit(w.ex.filter(e => X[e[0]]).map(([id, n, lo]) => ({ id, 
 function vJadwal() {
   const P = S.plan, now = dow(new Date()), h = V.hr ?? (P.week[now] ? now : [1, 2, 3, 4, 5, 6].map(n => (now + n) % 7).find(i => P.week[i]) ?? now), W = P.w[P.week[h]];
   return `${kop('Jadwal')}<div class="wrap jdw"><button class="pil kep" data-a="program">${esc(PROGRAM[P.preset]?.n || 'Program sendiri')}${ic('bawah')}</button>
+  <button class="mulai1" data-a="hmulai">${ic('jadwal')}<span><b>${P.mulai ? `Hari pertama ${namaT(P.mulai, 1)}` : 'Pilih hari pertama'}</b><small>${P.mulai ? (P.mulai > today() ? 'Ketuk untuk menggeser' : `Minggu ke-${mingguKe()}. Ketuk untuk mulai ulang`) : 'Ketuk tanggalnya, jadwal mengikuti sendiri'}</small></span>${ic('kanan')}</button>
   <div class="wk" role="group" aria-label="Pilih hari">${HARI.map((n, i) => { const w = P.w[P.week[i]]; return `<button data-a="hr" data-i="${i}" class="${w ? 'ada' : ''} ${i === now ? 'now' : ''}" aria-pressed="${i === h}" aria-label="${n}, ${w ? esc(w.n) : 'istirahat'}"><span>${n.slice(0, 3)}</span><i></i></button>`; }).join('')}</div>
   <section><div class="jd"><div><h2>${W ? esc(W.n) : 'Istirahat'}</h2><p class="mut">${W ? `${W.ex.length} latihan, ${jmlSet(W)} set, sekitar ${menitW(W)} menit` : 'Beri otot jeda sebelum dilatih lagi.'}</p></div><button class="pil" data-a="hari" data-i="${h}">Ubah</button></div>
   ${W ? `<div class="isi">${W.ex.filter(e => X[e[0]]).map(([id, n, lo, hi]) => `<a href="#${id}">${gbr(X[id])}<span>${X[id].n}<small>${esc(n)} × ${esc(lo)}–${esc(hi)}${X[id].u ? ' ' + X[id].u : ''}</small></span></a>`).join('')}</div>` : ''}</section>
@@ -222,6 +229,21 @@ function editor() {
   ${w.ex.map(([id, n, lo, hi], i) => { const u = X[id]?.u ? satuan(X[id]) : 'rep', on = V.edo === i; return `<div class="ed ${on ? 'on' : ''}"><button class="edh" data-a="edo" data-i="${i}" aria-expanded="${on}"><b>${X[id]?.n || esc(id)}</b><small>${esc(n)} × ${esc(lo)}–${esc(hi)}</small></button>${on ? `<div class="num">${[['Set', n], [`Min ${u}`, lo], [`Maks ${u}`, hi]].map(([l, v], j) => `<label>${l}<input class="kotak" id="e${i}-${j}" data-e="${j + 1}" data-i="${i}" inputmode="numeric" autocomplete="off" value="${f(num(v))}"></label>`).join('')}</div>
   <div class="edt"><button data-a="naik" data-i="${i}" ${i ? '' : 'disabled'}>Naikkan</button><button data-a="turun" data-i="${i}" ${i < w.ex.length - 1 ? '' : 'disabled'}>Turunkan</button><button class="hps" data-a="buang" data-i="${i}">Hapus</button></div>` : ''}</div>`; }).join('')}
   <div class="aksi">${w.ex.length < 8 ? '<button class="btn full" data-a="tambah">Tambah gerakan</button>' : '<span class="mut">Maksimal 8 gerakan per sesi.</span>'}<button class="lnk hps" data-a="hapusw">Hapus sesi ini</button></div>`); sheet.scrollTop = y;
+}
+
+/* ---------- hari pertama: ketuk tanggalnya, jadwal berikutnya mengikuti ---------- */
+const HURUF = () => { const L = [...new Set(pola(S.plan).filter(k => k && S.plan.w[k]))]; return Object.fromEntries(L.map((k, i) => [k, i + 1])); };
+function mundur() { // pola diputar sampai diawali hari latihan, supaya hari pertama pasti latihan
+  const P = pola(S.plan), i = P.findIndex(k => S.plan.w[k]?.ex.length); return i < 0 ? null : putarW(P, -i);
+}
+function kalMulai() {
+  const P = mundur(); if (!P) return buka('Hari pertama', '<p class="mut">Isi dulu jadwalnya, baru pilih hari pertama.</p>');
+  const M = V.hm, [y, m] = V.hb, n = new Date(y, m + 1, 0).getDate(), off = dow(new Date(y, m, 1)), H = HURUF(), y0 = sheet.open ? sheet.scrollTop : 0, sudah = new Set(semua().filter(mulai).map(s => s.d));
+  const di = k => { if (!M || k < M) return null; return P[Math.round((tgl(k) - tgl(M)) / 864e5) % 7]; };
+  buka('Hari pertamamu', `<p class="mut">Ketuk tanggal mulainya. Jadwal berikutnya mengikuti sendiri.</p>
+  <div class="jd" style="margin-top:18px"><h3>${BLN[m]} ${y}</h3><div class="pas"><button class="bul" data-a="hbln" data-n="-1" aria-label="Bulan sebelumnya">${ic('kiri')}</button><button class="bul" data-a="hbln" data-n="1" aria-label="Bulan berikutnya">${ic('kanan')}</button></div></div>
+  <div class="cal hm">${HARI.map(h => `<span>${h.slice(0, 3)}</span>`).join('')}${'<i></i>'.repeat(off)}${Array.from({ length: n }, (_, i) => { const k = iso(new Date(y, m, i + 1)), w = di(k); return `<button data-a="hpilih" data-k="${k}" class="${k === M ? 'satu' : w ? 'lat w' + H[w] : ''} ${k === today() ? 'now' : ''}" aria-pressed="${k === M}" aria-label="${namaT(k)}${w ? ', ' + esc(S.plan.w[w].n) : ''}">${i + 1}${sudah.has(k) ? '<i></i>' : ''}</button>`; }).join('')}</div>
+  ${M ? `<ul class="hket">${Object.entries(H).map(([k, i]) => `<li><i class="w${i}"></i>${esc(S.plan.w[k].n)}</li>`).join('')}</ul><div class="aksi"><button class="btn full" data-a="hsimpan">Mulai ${M === today() ? 'hari ini' : namaT(M)}</button></div>` : ''}`); sheet.scrollTop = y0;
 }
 
 /* ---------- alat ---------- */
@@ -312,7 +334,7 @@ function vProgres() {
   return `${kop('Progres')}<div class="wrap pro"><div class="ang"><b>${hrM}${tar ? `<s>/${tar}</s>` : ''}</b><p>latihan minggu ini${kg ? `<small>${kg.toLocaleString('id-ID')} kg diangkat sejak Senin</small>` : ids.length ? '' : '<small>Catatan muncul di sini setelah set pertama selesai.</small>'}</p></div>
   ${ids.length ? ruas({ kal: 'Kalender', beban: 'Beban', riw: 'Riwayat' }, 'tabp', T) : ''}
   ${T === 'kal' ? `<section><div class="jd"><h2>${BLN[m]} ${y}</h2><div class="pas"><button class="bul" data-a="bln" data-n="-1" aria-label="Bulan sebelumnya">${ic('kiri')}</button><button class="bul" data-a="bln" data-n="1" aria-label="Bulan berikutnya">${ic('kanan')}</button></div></div>
-  <div class="cal">${HARI.map(h => `<span>${h.slice(0, 3)}</span>`).join('')}${'<i></i>'.repeat(off)}${Array.from({ length: n }, (_, i) => { const k = iso(new Date(y, m, i + 1)), pl = k >= today() && S.plan.week[dow(new Date(y, m, i + 1))]; return `<div class="${hit.has(k) ? 'hit' : pl ? 'plan' : ''} ${k === today() ? 'now' : ''}">${i + 1}</div>`; }).join('')}</div><p class="ket"><span><i class="hit"></i>Sudah latihan</span><span><i class="plan"></i>Dijadwalkan</span></p></section>` : ''}
+  <div class="cal">${HARI.map(h => `<span>${h.slice(0, 3)}</span>`).join('')}${'<i></i>'.repeat(off)}${Array.from({ length: n }, (_, i) => { const k = iso(new Date(y, m, i + 1)), pl = k >= today() && jadwalDi(k); return `<div class="${hit.has(k) ? 'hit' : pl ? 'plan' : ''} ${k === today() ? 'now' : ''}">${i + 1}</div>`; }).join('')}</div><p class="ket"><span><i class="hit"></i>Sudah latihan</span><span><i class="plan"></i>Dijadwalkan</span></p></section>` : ''}
   ${T === 'beban' ? `<section><label class="plh"><select id="gx" aria-label="Pilih latihan">${ids.map(i => `<option value="${i}" ${i === V.gx ? 'selected' : ''}>${X[i].n}</option>`).join('')}</select>${ic('bawah')}</label><div class="chart" id="chart"></div></section>` : ''}
   ${T === 'riw' ? `<section class="his">${all.slice(0, V.semua ? 999 : 8).map(s => { const t = tgl(s.d); return `<details><summary><span><b>${esc(s.n)}</b><small>${HARI[dow(t)]}, ${t.getDate()} ${BLN[t.getMonth()]}</small></span></summary><ul class="ring">${s.ex.filter(e => X[e.id] && e.s.some(q => q.ok)).map(e => `<li><span>${X[e.id].n}</span><small>${ringkas(X[e.id], e.s.filter(q => q.ok))}</small></li>`).join('')}</ul><button class="lnk hps" data-a="hapuss" data-s="${esc(s.id)}">Hapus catatan ini</button></details>`; }).join('')}${all.length > 8 && !V.semua ? '<div class="aksi"><button class="lnk" data-a="semua">Tampilkan semua</button></div>' : ''}</section>` : ''}</div>`;
 }
@@ -357,6 +379,7 @@ function render() {
   if (h === 'awal') awal3();
   window.MANDIRI?.rute(h); if (baru) { clearTimeout(ut); Suara.henti(); V.disapa = null; }
   if (h === 'hari-ini') pasang(); tombolSuara(); jaga();
+  if (h === 'hari-ini' && baru && !S.tanya && !S.plan.mulai && !semua().length && !sheet.open) { S.tanya = 1; persist(); V.disapa = 'tunggu'; aksi.hmulai(); }
   if (h === 'progres' && V.gx) grafik(); detik();
 }
 addEventListener('scroll', () => { V.y = scrollY; }, { passive: true });
@@ -403,9 +426,22 @@ const aksi = {
   lagi() { ubah(s => s.done = 0); V.op = null; render(); },
   ganti() { pilih('Latihan hari ini', 'pick', hariIni(), false); },
   pick(e, d) { S.pick = { d: hariL(), w: d.w }; persist(); V.op = null; sheet.close(); render(); scrollTo(0, 0); },
+  hmulai() { V.hm = S.plan.mulai && S.plan.mulai >= today() ? S.plan.mulai : null; const d = V.hm ? tgl(V.hm) : new Date(); V.hb = [d.getFullYear(), d.getMonth()]; kalMulai(); },
+  hbln(e, d) { const t = new Date(V.hb[0], V.hb[1] + +d.n, 1); V.hb = [t.getFullYear(), t.getMonth()]; kalMulai(); },
+  hpilih(e, d) { V.hm = d.k; kalMulai(); sheet.scrollTop = 9999; sheet.querySelector(`[data-k="${d.k}"]`)?.focus({ preventScroll: true }); },
+  hsimpan() {
+    const l = clone(S.plan), pk = S.pick, P = mundur(); if (!V.hm || !P) return; S.plan.mulai = V.hm; S.plan.week = putarW(P, dow(tgl(V.hm))); S.pick = null; V.op = null; V.hr = null; V.disapa = null; S.tanya = 1; simpan('plan'); sheet.close(); render();
+    toast(`Hari pertama: ${namaT(V.hm, 1)}.`, () => { S.plan = l; S.pick = pk; simpan('plan'); });
+  },
+  nol() { buka('Mulai dari nol?', `<p>Semua catatan latihan dihapus dan jadwal kembali ke awal. Setelah itu kamu memilih hari pertama lagi.</p>${window.MANDIRI ? '<p class="mut" style="margin-top:10px">Kalau ragu, cadangkan dulu di Pengaturan.</p>' : ''}<div class="aksi"><button class="btn full bhy" data-a="nolya">Hapus semua dan mulai lagi</button><button class="lnk" data-a="tutup">Tidak jadi</button></div>`); },
+  nolya() {
+    const lp = clone(S.plan), ls = clone(S.sesi), n = lp.preset; for (const k in S.sesi) if (!S.sesi[k].x) { S.sesi[k] = { ...S.sesi[k], ex: [], done: 0, x: 1 }; simpan(k); }
+    S.plan = awal(PROGRAM[n] ? n : 'f'); Object.assign(S, { pick: null, te: 0, sp: null, tanya: 0 }); Object.assign(V, { op: null, hr: null, bln: null, semua: 0, disapa: null }); simpan('plan'); sheet.close(); render();
+    toast('Semua catatan dihapus.', () => { for (const k in ls) if (!ls[k].x) { S.sesi[k] = ls[k]; simpan(k); } S.plan = lp; simpan('plan'); });
+  },
   preset(e, d) {
     if (S.plan.preset != d.n && !d.y && !asli(S.plan)) return buka('Ganti program?', `<p>Jadwal yang sudah kamu ubah sendiri akan diganti dengan susunan ${esc(PROGRAM[d.n].n)}. Riwayat latihan tetap ada.</p><div class="aksi"><button class="btn full" data-a="preset" data-n="${esc(d.n)}" data-y="1">Ganti program</button><button class="lnk" data-a="tutup">Tidak jadi</button></div>`);
-    sheet.close(); if (S.plan.preset == d.n && !d.y) return; V.hr = null; const l = clone(S.plan); S.plan = awal(d.n); S.pick = null; V.op = null; simpan('plan'); render(); toast('Program diganti.', () => { S.plan = l; simpan('plan'); }); },
+    sheet.close(); if (S.plan.preset == d.n && !d.y) return; V.hr = null; const l = clone(S.plan); S.plan = awal(d.n, l.mulai); S.pick = null; V.op = null; simpan('plan'); render(); toast('Program diganti.', () => { S.plan = l; simpan('plan'); }); },
   hari(e, d) { const k = S.plan.week[d.i], w = S.plan.w[k]; pilih(HARI[d.i], 'sethari', k, true, `data-i="${d.i}"`, w ? `<button class="btn full" data-a="edit" data-w="${esc(k)}">Ubah isi ${esc(w.n)}</button><p class="lbl" style="margin-top:22px">Atau ganti dengan</p>` : ''); },
   sethari(e, d) { S.plan.week[d.i] = d.w || null; if (+d.i === dow(new Date())) S.pick = null; V.op = null; V.hr = +d.i; simpan('plan'); sheet.close(); render(); },
   edit(e, d) { V.edo = null; V.ed = d.w; editor(); },
@@ -418,7 +454,7 @@ const aksi = {
   hapusw() { const l = clone(S.plan), k = V.ed; delete S.plan.w[k]; S.plan.week = S.plan.week.map(w => w === k ? null : w); simpan('plan'); sheet.close(); render(); toast('Sesi dihapus.', () => { S.plan = l; simpan('plan'); }); },
   hapuss(e, d) { const k = d.s; S.sesi[k].x = 1; simpan(k); render(); toast('Catatan dihapus.', () => { delete S.sesi[k].x; simpan(k); }); },
   tutup() { sheet.close(); },
-  mode() { buka('Pengaturan', `<p class="lbl">Tampilan</p>${ruas(MODE, 'setmode', modeKini())}<p class="lbl" style="margin-top:26px">Pelatih suara</p>${ruas({ 1: 'Nyala', 0: 'Mati' }, 'atursuara', Suara.nyala ? '1' : '0')}<p class="mut" style="font-size:14px;margin-top:10px">Menyebut gerakan, set, dan aba-aba istirahat. Kalau tidak terdengar, cek volume dan mode senyap HP.</p><p class="lbl" style="margin-top:26px">Catatan latihan</p><p id="stt">${status || 'Belum ada catatan'}</p>${window.MANDIRI?.pengaturan() || ''}<div class="atr"><a href="#awal">Buka sampul</a>${SUMBER}</div>`); },
+  mode() { buka('Pengaturan', `<p class="lbl">Tampilan</p>${ruas(MODE, 'setmode', modeKini())}<p class="lbl" style="margin-top:26px">Pelatih suara</p>${ruas({ 1: 'Nyala', 0: 'Mati' }, 'atursuara', Suara.nyala ? '1' : '0')}<p class="mut" style="font-size:14px;margin-top:10px">Menyebut gerakan, set, dan aba-aba istirahat. Kalau tidak terdengar, cek volume dan mode senyap HP.</p><p class="lbl" style="margin-top:26px">Catatan latihan</p><p id="stt">${status || 'Belum ada catatan'}</p>${window.MANDIRI?.pengaturan() || ''}<div class="atr"><button data-a="hmulai">Mulai ulang dari hari pertama</button><button class="hps" data-a="nol">Hapus semua catatan</button><a href="#awal">Buka sampul</a>${SUMBER}</div>`); },
   setmode(e, d) { pasangMode(d.k); aksi.mode(); },
   program() { buka('Program', Object.keys(PROGRAM).sort((a, b) => (b === 'f') - (a === 'f')).map(n => `<button class="opt" data-a="preset" data-n="${n}" aria-pressed="${S.plan.preset == n}"><span>${PROGRAM[n].n}<small>${PROGRAM[n].d}</small></span></button>`).join('')); },
   lset() { buka('Set per otot seminggu', vSet(S.plan)); }, lalasan() { buka('Kenapa disusun begini', vAlasan()); }, dasar() { buka('Dasar sebelum mulai', vDasar()); }, daftar,
@@ -446,7 +482,7 @@ const aksi = {
   batal() { batal?.(); batal = null; $('#toast').hidden = true; V.op = null; render(); }
 };
 document.addEventListener('click', e => { if (e.target === sheet) return sheet.close(); const b = e.target.closest('[data-a]'); if (b) aksi[b.dataset.a]?.(b, b.dataset); });
-sheet.addEventListener('close', () => { if (V.ed || V.tunda) {
+sheet.addEventListener('close', () => { if ($('#story')) sapa(); if (V.ed || V.tunda) {
   const k = V.ed; if (k && S.plan.w[k]?.ex.length === 0) { delete S.plan.w[k]; S.plan.week = S.plan.week.map(w => w === k ? null : w); simpan('plan'); toast('Latihan tanpa gerakan tidak disimpan.'); } // sesi kosong dibuang
   V.ed = null; V.tunda = 0; render(); } });
 document.addEventListener('input', e => {
@@ -468,8 +504,8 @@ document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.da
 
 // dipakai versi yang dipasang di HP (aplikasi.js) untuk mencadangkan dan memulihkan catatan
 window.GYM = { buka, toast, data: () => clone({ plan: S.plan, sesi: S.sesi }), pulih(o) {
-  let n = 0; for (const [k, s] of Object.entries(o?.sesi || {})) if (okSesi(s) && (s.u || 0) > (S.sesi[k]?.u || 0)) { S.sesi[k] = clone(s); if (!s.x) n++; }
-  const j = okPlan(o?.plan) && (o.plan.u || 0) > (S.plan.u || 0); if (j) S.plan = segarkan(clone(o.plan)); persist(); V.op = null; render(); return { n, j };
+  let n = 0; const kosong = !semua().length; for (const [k, s] of Object.entries(o?.sesi || {})) { const a = S.sesi[k]; if (okSesi(s) && ((s.u || 0) > (a?.u || 0) || (a?.x && !s.x))) { S.sesi[k] = { ...clone(s), u: Math.max(s.u || 0, a?.u ? a.u + 1 : 0) }; if (!s.x) n++; } } // catatan yang sudah dihapus boleh dipulihkan
+  const j = okPlan(o?.plan) && !!o.plan.u && (kosong || o.plan.u > (S.plan.u || 0)); if (j) S.plan = segarkan(clone(o.plan)); persist(); V.op = null; render(); return { n, j };
 } };
 
 const hot = window.claude?.hot, boot = d => { if (d?.v) V = { ...V, ...d.v, ed: null }; pasangMode(); if (rute() === 'awal' && !location.hash && S.te > Date.now()) history.replaceState(null, '', '#hari-ini'); render(); if (d?.v?.y) scrollTo(0, d.v.y); detik(); hubung().catch(() => setStatus('Tersimpan di HP ini saja')); };
