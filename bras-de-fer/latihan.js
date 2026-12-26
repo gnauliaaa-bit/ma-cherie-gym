@@ -315,7 +315,7 @@ const tanggaDari = id => TANGGA.find(t => t.i.includes(id)), naikDari = id => { 
    Otot fokus 10 set atau lebih seminggu, dibagi ke minimal 2 hari, tidak lebih dari 11 set per otot dalam satu sesi, dan ada hari ringan.
    week: Senin sampai Minggu, null = istirahat */
 const PROGRAM = {
-  k: { n: 'Kalistenik harian, gym 2×', d: 'Menu utamamu. Lima hari kalistenik, dua hari gym untuk beban kaki dan bahu samping. Minggu dibuat ringan.', week: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], w: {
+  k: { n: 'Kalistenik harian, gym 2×', d: 'Menu utamamu. Lima hari kalistenik, dua hari gym untuk beban kaki dan bahu samping. Satu hari dibuat ringan.', week: ['a', 'b', 'c', 'd', 'e', 'f', 'g'], w: {
     a: { n: 'Dorong', ex: susun('dip push-up pike-push-up diamond-push-up:2 hollow-hold') },
     b: { n: 'Tarik', ex: susun('pull-up:4 australian-row chin-up:2 knee-raise') },
     c: { n: 'Gym kaki', ex: susun('back-squat:4 rdl leg-curl:4 leg-extension:2 calf-raise:4') },
@@ -356,7 +356,7 @@ const jenis = w => { const e = w?.ex.filter(([i]) => X[i]) || []; return !e.leng
 const KEL = [['Dada', ['pecS', 'pecC']], ['Punggung', ['lat', 'rh']], ['Bahu depan', ['dA']], ['Bahu samping', ['dL']], ['Paha depan', ['vl', 'vm']], ['Paha belakang', ['bf', 'st', 'sm'], 1], ['Bokong', ['gm']], ['Trisep', ['tri']], ['Bisep', ['bic']], ['Betis', ['gas']], ['Perut', ['ra']]];
 const setOtot = P => KEL.map(([n, m, utama]) => { const hr = P.week.map(w => (P.w[w]?.ex || []).reduce((a, [id, s]) => { const k = X[id]?.u === 'mnt' ? null : AKTIF[id]; return a + (k ? (m.some(q => k.a.includes(q)) ? 1 : !utama && m.some(q => k.s.includes(q)) ? .5 : 0) * (+s || 0) : 0); }, 0)); return { n, t: hr.reduce((a, b) => a + b, 0), h: hr.filter(Boolean).length, mx: Math.max(...hr) }; });
 const ALASAN = [
-  ['Latihan tiap hari boleh, asal ototnya bergilir', 'Pada laki-laki muda, latihan beban tiga hari berturut-turut hasilnya setara dengan hari berselang. Di sini dorong, tarik, kaki, dan skill tetap digilir, dan hari Minggu ringan.', [['Yang dkk. 2018', '10.3389/fphys.2018.00725']]],
+  ['Latihan tiap hari boleh, asal ototnya bergilir', 'Pada laki-laki muda, latihan beban tiga hari berturut-turut hasilnya setara dengan hari berselang. Di sini dorong, tarik, kaki, dan skill tetap digilir, dan satu hari dibuat ringan.', [['Yang dkk. 2018', '10.3389/fphys.2018.00725']]],
   ['Push up bisa membangun dada seperti bench press', 'Dengan beban yang disetarakan, dada dan trisep tumbuh sama besar setelah 8 minggu. Yang penting set dikerjakan sampai hampir habis tenaga.', [['Kikuchi dan Nakazato 2017', '10.1016/j.jesf.2017.06.003'], ['Schoenfeld dkk. 2017', '10.1519/JSC.0000000000002200']]],
   ['Naik tingkat menggantikan tambah beban', 'Laki-laki yang memakai variasi push up makin sulit selama 4 minggu menambah kekuatan bench press seperti kelompok bench press. Karena itu ada tangga gerakan.', [['Kotarsky dkk. 2018', '10.1519/JSC.0000000000002345']]],
   ['Gym dua kali untuk yang sulit dibebani badan sendiri', 'Kekuatan maksimal naik lebih banyak dengan beban berat. Kaki, paha belakang, dan bahu samping paling cepat kehabisan tantangan tanpa alat, jadi itu isi dua hari gymmu.', [['Schoenfeld dkk. 2017', '10.1519/JSC.0000000000002200'], ['ACSM 2026', '10.1249/MSS.0000000000003897']]],
