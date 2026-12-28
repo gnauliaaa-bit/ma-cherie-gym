@@ -9,7 +9,7 @@ const num = v => { const n = parseFloat(String(v ?? '').replace(',', '.')); retu
 const f = n => n == null ? '' : String(Math.round(n * 100) / 100).replace('.', ',');
 const lama = s => s >= 60 && s % 60 === 0 ? s / 60 + ' menit' : s + ' detik';
 const satuan = x => x.u === 'mnt' ? 'menit' : x.u === 'dtk' ? 'detik' : 'rep';
-const IC = {
+const IC = { tukar: 'M4 8h15l-4-4M20 16H5l4 4',
   hari: 'M3 12h2M19 12h2M5 7v10M8 5v14M16 5v14M19 7v10M8 12h8', jadwal: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M8 14h3M8 17h6',
   alat: 'M5 21V3h14v4M12 3v6M9 9h6M16 11h5v10h-5zM16 14h5M16 17h5', progres: 'M4 20V4M4 20h16M8 15l4-5 3 3 5-7',
   cek: 'M5 12.5l5 5L20 7', auto: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18', light: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.4 1.4M17.6 17.6L19 19M5 19l1.4-1.4M17.6 6.4L19 5', dark: 'M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z', api: 'M12 21c4 0 6-3 6-6 0-4-3-5-4-9-3 2-3 5-3 6-1-1-1-2-1-3-2 2-4 4-4 6 0 3 2 6 6 6z', awas: 'M12 3l10 18H2zM12 10v5M12 18v.5', menu: 'M4 8h16M4 16h16M9 5.500v5M15 13.500v5', cari: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5', kiri: 'M15 5l-7 7 7 7', kanan: 'M9 5l7 7-7 7', bawah: 'M6 9l6 6 6-6', suara: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4 4 0 0 1 0 6M18 6.500a7.500 7.500 0 0 1 0 11', bisu: 'M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM16 9.500l5 5M21 9.500l-5 5'
@@ -78,7 +78,7 @@ const geserT = (k, n) => { const d = tgl(k); d.setDate(d.getDate() + n); return 
 const mingguKe = () => S.plan.mulai && today() >= S.plan.mulai ? Math.floor(Math.round((tgl(today()) - tgl(S.plan.mulai)) / 864e5) / 7) + 1 : 0;
 const semua = () => Object.values(S.sesi).filter(s => !s.x).sort((a, b) => b.d.localeCompare(a.d) || b.u - a.u);
 const beres = e => e.s.length > 0 && e.s.every(s => s.ok), mulai = s => s.ex.some(e => e.s.some(q => q.ok));
-function terakhir(id, kecuali) { for (const s of semua()) if (s.id !== kecuali) { const e = s.ex.find(e => e.id === id), k = e?.s.filter(q => q.ok); if (k?.length) return { d: s.d, s: k, hi: e.hi, penuh: k.length === e.s.length }; } }
+function terakhir(id, kecuali) { for (const s of semua()) if (s.id !== kecuali) { const e = s.ex.find(e => e.id === id), k = e?.s.filter(q => q.ok); if (k?.length) return { d: s.d, s: k, hi: e.hi, penuh: k.length === e.s.length && !e.pot }; } }
 function rekor(id) { let m = 0; for (const s of semua()) for (const e of s.ex) if (e.id === id) for (const q of e.s) if (q.ok) m = Math.max(m, X[id].nw ? q.r || 0 : q.kg || 0); return m; }
 // latihan yang belum selesai tetap berjalan walau lewat tengah malam, selama masih dikerjakan dalam 2 jam terakhir
 const hariL = () => { const k = new Date(); k.setDate(k.getDate() - 1); const s = semua().find(s => s.d === iso(k) && !s.done && mulai(s) && Date.now() - s.u < 72e5); return s ? s.d : today(); };
@@ -135,7 +135,7 @@ function vHari() {
   <ul class="ring">${s.ex.map(e => `<li><span>${X[e.id].n}</span><small>${beres(e) || e.s.some(q => q.ok) ? ringkas(X[e.id], e.s.filter(q => q.ok)) : 'dilewati'}</small></li>`).join('')}</ul></div>
   <div class="wrap aksi"><button class="btn" data-a="lagi">Lanjutkan latihan ini</button><button class="lnk" data-a="ganti">Kerjakan latihan lain</button></div></section>`;
   return `<section class="hari" id="story"><div class="wrap atas"><button class="judul" data-a="daftar">${esc(s.n)}${ic('bawah')}</button><div class="segs" id="segs"></div></div>
-  <div class="pg" id="pg" tabindex="0" aria-label="Geser untuk pindah latihan">${s.ex.map((e, i) => { const x = X[e.id]; return `<article class="sl" data-i="${i}"><div class="wrap"><h1>${x.n}</h1><p>${target(x, e)}</p></div><div class="pentas">${wadah(x)}</div></article>`; }).join('')}</div>
+  <div class="pg" id="pg" tabindex="0" aria-label="Geser untuk pindah latihan">${s.ex.map((e, i) => { const x = X[e.id]; return `<article class="sl" data-i="${i}"><div class="wrap"><h1>${x.n}</h1><div class="tgt"><p>${target(x, e)}</p><button class="pil tkr" data-a="tukar" data-i="${i}" aria-label="Ganti ${x.n}" ${beres(e) ? 'hidden' : ''}>${ic('tukar')}Ganti</button></div></div><div class="pentas">${wadah(x)}</div></article>`; }).join('')}</div>
   <div class="wrap panel"><div class="tuas"><button class="bul" data-a="geser" data-n="-1" aria-label="Latihan sebelumnya">${ic('kiri')}</button><button class="bul" data-a="geser" data-n="1" aria-label="Latihan berikutnya">${ic('kanan')}</button></div><div class="sran"><p id="hint"></p><a class="pil" id="cara" href="#">Cara pakai</a></div><div class="slot" id="tslot"></div><div id="log"></div></div></section>`;
 }
 function segsH(s, i) { return s.ex.map((e, k) => `<button data-a="ke" data-i="${k}" ${k === i ? 'aria-current="true"' : ''} aria-label="${X[e.id].n}"><i><u style="width:${isiSet(e) * 100}%"></u></i></button>`).join(''); }
@@ -149,7 +149,7 @@ function hintR() {
 }
 function logR() {
   const s = kini(), L = $('#log'); if (!s || !L) return; const i = cur(s), e = s.ex[i], x = X[e.id], j = setKini(e), q = e.s[j], tuntas = s.ex.every(beres), sat = x.u ? satuan(x) : 'repetisi';
-  hintR(); $('#cara').href = '#' + x.id;
+  hintR(); $('#cara').href = '#' + x.id; const tk = $(`.sl[data-i="${i}"] .tkr`); if (tk) tk.hidden = beres(e);
   const kol = (k, v, ph, n, lb) => `<div class="kol"><div><button data-a="langkah" data-k="${k}" data-n="${-n}" aria-label="Kurangi ${lb}">−</button><label><input id="${k === 'kg' ? 'k' : 'r'}${i}-${j}" data-k="${k}" data-i="${i}" data-j="${j}" inputmode="${k === 'kg' ? 'decimal' : 'numeric'}" autocomplete="off" aria-label="${lb} set ${j + 1}" value="${f(num(v))}" placeholder="${ph}"><small>${lb}</small></label><button data-a="langkah" data-k="${k}" data-n="${n}" aria-label="Tambah ${lb}">+</button></div></div>`;
   L.innerHTML = `<div class="sets" role="group" aria-label="Pilih set"><span>Set</span>${e.s.map((q, k) => `<button data-a="pset" data-j="${k}" class="${q.ok ? 'ok' : ''}" aria-pressed="${k === j}" aria-label="Set ${k + 1}${q.ok ? ', selesai' : ''}">${q.ok ? CEK : k + 1}</button>`).join('')}<i></i><button class="mini" data-a="set-" data-i="${i}" ${e.s.length < 2 ? 'disabled' : ''} aria-label="Kurangi set">−</button><button class="mini" data-a="set+" data-i="${i}" ${e.s.length > 7 ? 'disabled' : ''} aria-label="Tambah set">+</button></div>
   <div class="kols">${x.nw ? '' : kol('kg', q.kg, '0', x.step || 2.5, 'kg')}${kol('r', q.r, e.hi, x.u === 'dtk' ? 5 : 1, sat)}</div>
@@ -165,6 +165,31 @@ function daftar() {
   buka(esc(s.n), `<p class="mut">Sekitar ${menit(s.ex)} menit. Pemanasan 5–10 menit di <a class="lnk" href="#treadmill">treadmill</a> atau <a class="lnk" href="#sepeda">sepeda</a>, lalu satu set ringan sebelum tiap alat.</p>
   <div class="dft">${s.ex.map((e, k) => `<button class="opt" data-a="ke" data-i="${k}" ${k === i ? 'aria-current="true"' : ''}>${gbr(X[e.id])}<span>${X[e.id].n}<small>${beres(e) ? 'Selesai' : `${e.s.filter(q => q.ok).length} dari ${e.s.length} set`}</small></span></button>`).join('')}</div>
   <div class="aksi">${sd ? '<button class="btn full" data-a="selesai">Selesaikan latihan</button>' : ''}<button class="lnk" data-a="ganti">Ganti latihan hari ini</button></div>`);
+}
+/* ---------- ganti gerakan, untuk sesi ini saja ---------- */
+// seberapa banyak otot utama a juga dilatih b
+const mirip = (a, b) => { const p = AKTIF[a], q = AKTIF[b]; if (!p?.a.length || !q) return 0; const u = p.a.filter(m => q.a.includes(m)).length, v = p.a.filter(m => q.s.includes(m)).length; return (u + v * .4) / p.a.length + u / Math.max(1, q.a.length) * .3; };
+function lembarTukar(i) {
+  const s = kini(), e = s?.ex[i]; if (!e) return; const x = X[e.id], ada = new Set(s.ex.filter(q => !q.pot).map(q => q.id)), asal = e.asal, mnt = x.u === 'mnt';
+  const L = LATIHAN.filter(y => !ada.has(y.id) && y.id !== asal && (y.u === 'mnt') === mnt).map(y => [y, mirip(x.id, y.id), x.alt.includes(y.id)]).sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+  const dekat = L.filter(q => q[1] >= .35 || q[2]).slice(0, 5), lain = L.filter(q => !dekat.includes(q)), opsi = ([y]) => `<button class="opt" data-a="tukarke" data-i="${i}" data-x="${y.id}">${gbr(y)}<span>${y.n}<small>${y.ot}</small><small>${y.al}</small></span></button>`;
+  buka(`Ganti ${x.n}`, `<p class="mut">Hanya untuk hari ini, jadwalmu tetap.${e.s.some(q => q.ok) ? ' Set yang sudah selesai tetap tercatat.' : ''}</p>
+  ${asal ? `<button class="opt" data-a="tukarke" data-i="${i}" data-x="${asal}">${gbr(X[asal])}<span>${X[asal].n}<small>Kembali ke gerakan semula</small></span></button>` : ''}
+  ${dekat.length ? `<p class="lbl" style="margin-top:22px">${mnt || dekat[0][1] >= .35 ? 'Melatih otot yang mirip' : 'Yang paling mendekati'}</p>${dekat.map(opsi).join('')}` : ''}
+  ${lain.length ? `<details class="lnl" ${dekat.length ? '' : 'open'}><summary>Gerakan lain</summary>${lain.map(opsi).join('')}</details>` : ''}`);
+}
+function tukarKe(i, id) {
+  const s = kini(), e = s?.ex[i], x = X[id]; if (!e || !x || beres(e)) return sheet.close(); const lama = clone(s), tn = S.tn, op = V.op, asal = e.asal || e.id, r = S.plan.w[s.w]?.ex.find(q => q[0] === id), l = terakhir(id, s.id);
+  const sudah = e.s.filter(q => q.ok), baru = Array.from({ length: e.s.length - sudah.length }, (_, n) => ({ kg: x.nw ? null : (l?.s[n] ?? l?.s.at(-1))?.kg ?? null, r: null, ok: 0 })); let k = i;
+  ubah(s => {
+    const j = s.ex.findIndex(q => q.id === id && q.pot), P = s.ex[j]; // sebagian setnya sudah dikerjakan sebelum diganti: sisanya disambung ke sana
+    if (P) { const kg = P.s.at(-1)?.kg ?? null; P.s.push(...baru.map(q => ({ ...q, kg }))); delete P.pot; }
+    const N = P ? [] : [{ id, lo: r ? +r[2] : x.lo, hi: r ? +r[3] : x.hi, s: baru, ...(id !== asal ? { asal } : {}) }];
+    s.ex.splice(i, 1, ...(sudah.length ? [{ ...e, s: sudah, pot: 1 }] : []), ...N); k = P ? s.ex.indexOf(P) : i + (sudah.length ? 1 : 0);
+  });
+  if (S.te > Date.now() && S.tn.endsWith(X[e.id].n)) { S.tn = 'Berikutnya ' + x.n; persist(); }
+  clearTimeout(ut); Suara.henti(); V.op = k; V.sj = null; V.disapa = null; sheet.close(); render();
+  toast(`Diganti ke ${x.n}.`, () => { S.sesi[s.id] = lama; S.tn = tn; V.disapa = null; simpan(s.id); });
 }
 /* ---------- pelatih suara ---------- */
 const uSet = (e, j) => e.s.length < 6 ? `umum:set-${j + 1}-${e.s.length}` : `umum:set-${j + 1}`, uTarget = e => `umum:${{ dtk: 'dtk', mnt: 'mnt' }[X[e.id].u] || 'rep'}-${e.hi}`, uPuji = () => 'umum:puji-' + Math.floor(Math.random() * 5);
@@ -423,6 +448,7 @@ const aksi = {
   'set+'(e, d) { ubah(s => { const a = s.ex[d.i].s; a.push({ kg: a.at(-1)?.kg ?? null, r: null, ok: 0 }); }); logR(); },
   'set-'(e, d) { const l = kini().ex[d.i].s.at(-1), id = kini().id, i = d.i; ubah(s => s.ex[i].s.pop()); logR(); if (l.ok) toast('Set dihapus.', () => { S.sesi[id].ex[i].s.push(l); simpan(id); }); },
   selesai() { if (sheet.open) sheet.close(); if (!kini().ex.every(beres)) Suara.henti(); ubah(s => s.done = Date.now()); S.te = 0; persist(); V.op = null; detik(); render(); scrollTo(0, 0); },
+  tukar(e, d) { lembarTukar(+d.i); }, tukarke(e, d) { tukarKe(+d.i, d.x); },
   lagi() { ubah(s => s.done = 0); V.op = null; render(); },
   ganti() { pilih('Latihan hari ini', 'pick', hariIni(), false); },
   pick(e, d) { S.pick = { d: hariL(), w: d.w }; persist(); V.op = null; sheet.close(); render(); scrollTo(0, 0); },
