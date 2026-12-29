@@ -58,6 +58,7 @@ svg.ic{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-wid
 .segs i{display:block;height:3px;border-radius:3px;background:var(--alas2);overflow:hidden}.segs [aria-current] i{box-shadow:0 0 0 1px var(--aks2)}.segs u{display:block;height:100%;background:var(--aks);transition:width .5s}
 .pg{flex:1;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.pg::-webkit-scrollbar{display:none}
 .sl{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;flex-direction:column;padding-top:6px;overflow:hidden}.sl .wrap{flex:none;position:relative;z-index:2}.sl h1{font-size:clamp(38px,11vw,54px)}.sl p{color:var(--mut);margin-top:2px}
+.tgt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:38px}.tgt .pil{flex:none;min-height:38px;padding:0 14px}.tgt .pil svg{margin:0 0 0 -2px}.tgt .pil[hidden]{display:none}.lnl{margin-top:14px}.lnl summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:600}
 .sl .pentas{flex:1;min-height:0;margin-top:-1px}
 .sl h1,.sl p{transition:transform .55s cubic-bezier(.2,.8,.2,1)}.sl:not(.on) h1{transform:translateX(50px)}.sl:not(.on) p{transform:translateX(90px)}
 .panel{flex:none;padding-bottom:12px}
